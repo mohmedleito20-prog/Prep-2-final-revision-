@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Revision Prep 2 | El-Moasser</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00897B; /* Teal */
+            --secondary: #FF6F00; /* Orange */
+            --bg: #E0F2F1;
+            --text: #263238;
+        }
+        * { box-sizing: border-box; font-family: 'Fredoka', 'Cairo', sans-serif; }
+        body { margin: 0; padding: 0; background-color: var(--bg); color: var(--text); direction: ltr; }
+        
+        /* Layout */
+        header { background: linear-gradient(135deg, var(--primary), #004D40); color: white; padding: 15px; text-align: center; border-bottom: 4px solid var(--secondary); }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); text-align: center; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Elements */
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem; text-align: center; }
+        input:focus { border-color: var(--secondary); outline: none; }
+        
+        .btn { background: var(--secondary); color: white; border: none; padding: 12px 30px; border-radius: 50px; font-size: 1.1rem; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.2s; }
+        .btn:hover { transform: scale(1.02); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        /* Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 20px; }
+        .model-btn { background: white; border: 2px solid var(--primary); color: var(--primary); padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .model-btn:hover { background: var(--primary); color: white; }
+
+        /* Quiz */
+        .quiz-header { display: flex; justify-content: space-between; color: var(--primary); font-weight: bold; margin-bottom: 15px; }
+        .question-text { font-size: 1.2rem; text-align: left; margin-bottom: 20px; font-weight: 600; }
+        .options { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .option { padding: 12px; background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; cursor: pointer; position: relative; }
+        .option:hover { background: #e0f2f1; border-color: var(--primary); }
+        .option.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        /* Result */
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; margin: 0 auto 20px; border: 4px solid var(--secondary); }
+        .wa-section { background: #DCF8C6; padding: 15px; border-radius: 10px; border: 1px solid #25D366; margin-top: 20px; }
+        
+        footer { text-align: center; padding: 20px; color: #777; font-size: 0.8rem; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Final Revision Prep 2</h1>
+    <p>Based on El-Moasser Guide 2025</p>
+</header>
+
+<div class="container">
+    <div id="screen-login" class="screen active">
+        <div class="card">
+            <h2 style="color: var(--primary);">Welcome Student!</h2>
+            <p>Enter your name to start the revision</p>
+            <input type="text" id="studentName" placeholder="Student Name" required>
+            <button class="btn" onclick="app.login()">Start Now</button>
+        </div>
+    </div>
+
+    <div id="screen-models" class="screen">
+        <div class="card">
+            <h2>Select a Model</h2>
+            <p>10 Models - 300 Unique Questions</p>
+            <div class="grid" id="modelsGrid"></div>
+        </div>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+        <div class="card">
+            <div class="quiz-header"><span id="q-count">1/30</span><span id="q-topic">Unit 1</span></div>
+            <div class="question-text" id="q-text"></div>
+            <div class="options" id="q-options"></div>
+            <button class="btn" id="btn-next" onclick="app.nextQuestion()" disabled style="opacity:0.5">Next</button>
+        </div>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <div class="card">
+            <h2>Result</h2>
+            <div class="score-circle" id="final-score">0</div>
+            <h3 id="score-msg" style="font-family:'Cairo'"></h3>
+            
+            <div class="wa-section">
+                <h3 style="color:#075E54; margin:0 0 10px;"><i class="fab fa-whatsapp"></i> Send Report to Teacher</h3>
+                <input type="tel" id="teacherPhone" placeholder="01xxxxxxxxx" style="direction:ltr">
+                <button class="btn" style="background:#25D366" onclick="app.sendWhatsApp()">Send Report</button>
+            </div>
+            <button class="btn btn-outline" onclick="location.reload()">Home</button>
+        </div>
+    </div>
+</div>
+
+<footer>Made by Mr. Mahmoud Elziadi <i class="fas fa-heart" style="color:red"></i></footer>
+
+<script>
+// --- DATABASE: 300 UNIQUE QUESTIONS FROM SOURCE ---
+// [Question, Opt1, Opt2, Opt3, Opt4, CorrectIndex, Topic]
+const db = [
+    // --- Model 1: Unit 1 (Gen Alpha) ---
+    ["Gen Alpha refers to children born from .... onwards.", "2000", "2010", "1990", "2020", 1, "Unit 1"],
+    ["They are called 'digital ....' because they grow up with technology.", "animals", "natives", "plants", "places", 1, "Unit 1"],
+    ["Gen Alpha learn to use .... before they can read.", "cars", "apps", "ovens", "bikes", 1, "Unit 1"],
+    ["They constantly share .... and emojis.", "memes", "food", "clothes", "furniture", 0, "Unit 1"],
+    ["It is important to find a .... between screen time and real life.", "battle", "balance", "ball", "basket", 1, "Unit 1"],
+    ["Parents try to .... screen time for their children.", "increase", "limit", "eat", "drink", 1, "Unit 1"],
+    ["Look! The boys .... football now.", "play", "played", "are playing", "plays", 2, "Grammar"],
+    ["She .... her homework at the moment.", "is doing", "does", "did", "done", 0, "Grammar"],
+    ["We .... to music now.", "listens", "listened", "are listening", "listening", 2, "Grammar"],
+    ["My father is .... the newspaper.", "read", "reads", "reading", "to read", 2, "Grammar"],
+    ["Digital natives use technology to .... with others.", "connect", "fight", "sleep", "run", 0, "Unit 1"],
+    ["The suffix '-ness' in 'fairness' turns the adjective into a ....", "verb", "noun", "adverb", "pronoun", 1, "Suffixes"],
+    ["The opposite of 'connect' is ....", "join", "link", "disconnect", "contact", 2, "Antonyms"],
+    ["We use .... to show our emotions in messages.", "emojis", "paper", "wood", "glass", 0, "Unit 1"],
+    ["Gen Alpha is shaping the ....", "past", "history", "future", "yesterday", 2, "Unit 1"],
+    ["They rarely spend a day .... using technology.", "with", "without", "for", "about", 1, "Preps"],
+    ["What are you .... now?", "do", "did", "doing", "done", 2, "Grammar"],
+    ["He is not .... well today.", "feel", "feels", "felt", "feeling", 3, "Grammar"],
+    ["I am .... for my keys.", "look", "looking", "looks", "looked", 1, "Grammar"],
+    ["The word 'popular' means ....", "unknown", "famous", "boring", "bad", 1, "Synonyms"],
+    ["To 'create' means to .... something new.", "make", "destroy", "break", "lose", 0, "Defs"],
+    ["Gen Z and Gen Alpha have things in ....", "common", "different", "separate", "far", 0, "Unit 1"],
+    ["Social media helps us stay in ....", "touch", "hand", "foot", "eye", 0, "Collocations"],
+    ["She uses a .... to write her diary online.", "blog", "dog", "bag", "bog", 0, "Unit 1"],
+    ["'Online' is the opposite of ....", "inline", "offline", "outline", "underline", 1, "Antonyms"],
+    ["We add '-al' to 'digi' to make ....", "digitally", "digital", "digitation", "digit", 1, "Suffixes"],
+    ["Gen Alpha uses .... intelligence (AI).", "Art", "Artificial", "Artifact", "Artist", 1, "Unit 1"],
+    ["Technology is .... for Gen Alpha.", "strange", "normal", "bad", "old", 1, "Unit 1"],
+    ["They use apps to .... new skills.", "learn", "forget", "lose", "break", 0, "Unit 1"],
+    ["They spend hours .... videos.", "watching", "watch", "watched", "watches", 0, "Unit 1"],
+
+    // --- Model 2: Unit 2 (Digital Footprint) ---
+    ["Everything you do online leaves a ....", "foot", "finger", "trace", "shoe", 2, "Unit 2"],
+    ["A digital .... is the trail of data you leave.", "handprint", "footprint", "fingerprint", "blueprint", 1, "Defs"],
+    ["You should use a strong .... for accounts.", "passport", "password", "passage", "past", 1, "Unit 2"],
+    ["Do not share personal .... online.", "data", "date", "duty", "diet", 0, "Unit 2"],
+    ["Always check your .... settings.", "private", "privacy", "pirate", "price", 1, "Unit 2"],
+    ["'Secure' means free from ....", "safety", "danger", "happiness", "joy", 1, "Defs"],
+    ["Active footprints happen when you share things on ....", "purpose", "mistake", "accident", "chance", 0, "Unit 2"],
+    ["Websites collect data without your .... (Passive).", "knowing", "know", "knew", "known", 0, "Unit 2"],
+    ["Photos .... online every day.", "share", "are shared", "sharing", "shares", 1, "Passive"],
+    ["The internet .... by millions.", "use", "uses", "is used", "using", 2, "Passive"],
+    ["Personal data .... be protected.", "should", "mustn't", "can't", "won't", 0, "Modals"],
+    ["Cotton .... in Egypt.", "grows", "is grown", "growing", "grew", 1, "Passive"],
+    ["English .... all over the world.", "speaks", "speaking", "is spoken", "spoke", 2, "Passive"],
+    ["A 'scam' is a trick to .... money.", "give", "steal", "make", "donate", 1, "Unit 2"],
+    ["To 'hack' means to access data ....", "legally", "illegally", "nicely", "kindly", 1, "Defs"],
+    ["Be careful about what you ....", "post", "past", "pest", "paste", 0, "Unit 2"],
+    ["A negative digital footprint can .... your future.", "help", "hurt", "build", "save", 1, "Unit 2"],
+    ["The opposite of 'private' is ....", "special", "public", "secret", "hidden", 1, "Antonyms"],
+    ["We add 'un-' to 'safe' to make ....", "unsafe", "insafe", "dis-safe", "imsafe", 0, "Prefixes"],
+    ["Smartphones .... for many things.", "use", "are used", "using", "uses", 1, "Passive"],
+    ["Your address .... be kept secret.", "should", "shouldn't", "mustn't", "won't", 0, "Passive"],
+    ["The suffix '-tion' in 'information' makes a ....", "verb", "noun", "adjective", "adverb", 1, "Suffixes"],
+    ["'Reliable' is a synonym for ....", "trusted", "bad", "fake", "weak", 0, "Synonyms"],
+    ["Think before you ....", "click", "clock", "cluck", "clack", 0, "Unit 2"],
+    ["Never give out your phone ....", "name", "number", "address", "code", 1, "Collocations"],
+    ["A 'profile' shows your online ....", "identity", "game", "video", "music", 0, "Unit 2"],
+    ["Data is .... by companies.", "collect", "collected", "collecting", "collects", 1, "Passive"],
+    ["Strong passwords contain letters and ....", "numbers", "food", "colors", "animals", 0, "Unit 2"],
+    ["You should .... your software regularly.", "update", "date", "up", "down", 0, "Unit 2"],
+    ["Posting unkind things is ....", "cyberbullying", "helping", "playing", "working", 0, "Unit 2"],
+
+    // --- Model 3: Unit 3 (Challenges) ---
+    ["Soha faced a big .... with grammar.", "game", "challenge", "toy", "joy", 1, "Unit 3"],
+    ["She struggled with the .... voice.", "active", "passive", "loud", "quiet", 1, "Unit 3"],
+    ["'Determination' means not .... up.", "giving", "taking", "making", "doing", 0, "Defs"],
+    ["She felt .... after failing the quiz.", "happy", "discouraged", "proud", "glad", 1, "Unit 3"],
+    ["While she was studying, the phone ....", "ring", "rings", "rang", "ringing", 2, "Past Cont."],
+    ["I was reading when my dad ....", "arrive", "arrived", "arriving", "arrives", 1, "Past Cont."],
+    ["They .... football at 5 PM yesterday.", "played", "were playing", "play", "plays", 1, "Past Cont."],
+    ["What were you .... all day?", "do", "did", "done", "doing", 3, "Past Cont."],
+    ["He .... walk when he was a baby.", "can't", "couldn't", "won't", "shouldn't", 1, "Ability"],
+    ["A .... is a passage under the ground.", "bridge", "tunnel", "road", "street", 1, "Defs"],
+    ["The monorail runs on a single ....", "rail", "road", "sea", "air", 0, "Unit 3"],
+    ["Cairo has a big traffic .... problem.", "jam", "jar", "juice", "jelly", 0, "Unit 3"],
+    ["Pollution makes the air ....", "clean", "dirty", "fresh", "nice", 1, "Unit 3"],
+    ["Egypt is building new .... lines.", "metro", "bus", "car", "bike", 0, "Unit 3"],
+    ["We use 'While' with the .... tense.", "Past Simple", "Past Continuous", "Present", "Future", 1, "Grammar"],
+    ["As I .... to school, I saw an accident.", "walk", "walked", "was walking", "walks", 2, "Past Cont."],
+    ["When the teacher entered, we .... talking.", "are", "were", "did", "do", 1, "Past Cont."],
+    ["She uses a .... to move around.", "chair", "wheelchair", "bed", "desk", 1, "Unit 3"],
+    ["To 'overcome' means to .... a problem.", "create", "solve", "make", "ignore", 1, "Defs"],
+    ["'Brave' is the synonym of ....", "scared", "courageous", "weak", "shy", 1, "Synonyms"],
+    ["We add '-ed' to 'discourage' to make an ....", "noun", "adjective", "verb", "adverb", 1, "Suffixes"],
+    ["The 6th of October .... helps cars move faster.", "Bridge", "Tunnel", "River", "Sea", 0, "Unit 3"],
+    ["Public .... is better for the environment.", "transportation", "cars", "bikes", "walking", 0, "Unit 3"],
+    ["He .... his leg while playing.", "hurt", "hurts", "hurting", "is hurting", 0, "Unit 3"],
+    ["She .... to be a doctor when young.", "want", "wanted", "wants", "wanting", 1, "Past Simple"],
+    ["Did you .... the match yesterday?", "watch", "watched", "watching", "watches", 0, "Past Simple"],
+    ["I didn't .... to the club last week.", "go", "went", "gone", "going", 0, "Past Simple"],
+    ["A 'flyover' is a road .... another road.", "under", "over", "next to", "behind", 1, "Defs"],
+    ["Soha made .... to learn grammar.", "posters", "posts", "pastes", "pastries", 0, "Unit 3"],
+    ["Hany gave a .... about facing problems.", "speech", "song", "dance", "game", 0, "Unit 3"],
+
+    // --- Model 4: Unit 4 (Art) ---
+    ["Mahmoud Mokhtar was a famous ....", "doctor", "sculptor", "farmer", "driver", 1, "Unit 4"],
+    ["He used .... to make statues.", "clay", "water", "air", "fire", 0, "Unit 4"],
+    ["'Nahdat Misr' is a famous ....", "painting", "sculpture", "book", "song", 1, "Unit 4"],
+    ["Art is a way to .... feelings.", "hide", "express", "lose", "buy", 1, "Unit 4"],
+    ["A .... is a place to show art.", "gallery", "bakery", "library", "factory", 0, "Unit 4"],
+    ["Although he was tired, he .... working.", "stop", "stopped", "continued", "finish", 2, "Connectors"],
+    ["He went to bed early .... he was tired.", "so", "because", "but", "although", 1, "Connectors"],
+    ["She studied hard, .... she passed.", "so", "because", "but", "if", 0, "Connectors"],
+    ["I like football, .... I don't like tennis.", "and", "but", "so", "because", 1, "Connectors"],
+    ["This painting is ....", "color", "colorful", "colored", "coloring", 1, "Unit 4"],
+    ["The opposite of 'modern' is ....", "new", "ancient", "recent", "fresh", 1, "Antonyms"],
+    ["'Valuable' means worth a lot of ....", "time", "money", "paper", "sand", 1, "Defs"],
+    ["He .... famous after his death.", "become", "became", "becoming", "becomes", 1, "Past Simple"],
+    ["The suffix '-or' in 'sculptor' is for a ....", "place", "person", "thing", "time", 1, "Suffixes"],
+    ["Artworks can be .... (interactive).", "boring", "interactive", "dead", "ugly", 1, "Unit 4"],
+    ["We can see statues in a ....", "museum", "hospital", "school", "bank", 0, "Unit 4"],
+    ["Granite is a hard ....", "wood", "stone", "plastic", "glass", 1, "Unit 4"],
+    ["To 'preserve' means to ....", "destroy", "keep", "break", "lose", 1, "Defs"],
+    ["The Sphinx has the body of a ....", "lion", "tiger", "cat", "dog", 0, "Unit 4"],
+    ["'Incredible' means very ....", "bad", "good", "sad", "weak", 1, "Synonyms"],
+    ["I went to the club .... I wanted to play.", "so", "because", "although", "but", 1, "Connectors"],
+    ["It was raining, .... we took an umbrella.", "because", "so", "but", "if", 1, "Connectors"],
+    ["Although she is rich, she is ....", "happy", "unhappy", "glad", "pleased", 1, "Connectors"],
+    ["Artists use their .... to create art.", "imagination", "food", "cars", "houses", 0, "Unit 4"],
+    ["A 'portrait' is a picture of a ....", "place", "person", "thing", "animal", 1, "Unit 4"],
+    ["Mokhtar mixed Egyptian and .... styles.", "European", "Asian", "American", "African", 0, "Unit 4"],
+    ["The statue symbolizes Egypt's ....", "future", "history", "money", "food", 1, "Unit 4"],
+    ["We use 'but' to show ....", "addition", "contrast", "reason", "result", 1, "Grammar"],
+    ["'Original' means not ....", "real", "copied", "true", "new", 1, "Defs"],
+    ["Pottery is made from ....", "wood", "clay", "metal", "plastic", 1, "Unit 4"],
+
+    // --- Model 5: Unit 5 (Travel) ---
+    ["Cairo is the .... of Egypt.", "capital", "village", "town", "sea", 0, "Unit 5"],
+    ["The Pyramids are a famous ....", "landmark", "landfill", "landscape", "landlord", 0, "Unit 5"],
+    ["Tourists buy .... from the market.", "souvenirs", "cars", "houses", "lands", 0, "Unit 5"],
+    ["The Nile is the .... river in the world.", "long", "longer", "longest", "most long", 2, "Superlative"],
+    ["A plane is .... than a train.", "fast", "faster", "fastest", "the fastest", 1, "Comparative"],
+    ["This hotel is the .... expensive one.", "more", "most", "less", "much", 1, "Superlative"],
+    ["My car is as .... as yours.", "new", "newer", "newest", "the newest", 0, "Equality"],
+    ["Petra is carved into ....", "wood", "rock", "sand", "ice", 1, "Unit 5"],
+    ["The Great Barrier Reef is in ....", "Egypt", "Australia", "France", "Italy", 1, "Unit 5"],
+    ["'Ancient' means very ....", "new", "old", "modern", "recent", 1, "Synonyms"],
+    ["A 'glacier' is a large mass of ....", "fire", "ice", "water", "sand", 1, "Defs"],
+    ["Reykjavik is the capital of ....", "Iceland", "Ireland", "England", "Poland", 0, "Unit 5"],
+    ["Chefchaouen is famous for its .... buildings.", "red", "blue", "green", "black", 1, "Unit 5"],
+    ["The 'population' is the number of ....", "cars", "people", "trees", "books", 1, "Defs"],
+    ["We stayed in a .... hotel.", "comfort", "comfortable", "comforting", "comforts", 1, "Adjectives"],
+    ["The synonym of 'awesome' is ....", "terrible", "amazing", "bad", "boring", 1, "Synonyms"],
+    ["Khan El-Khalili is a famous ....", "bazaar", "school", "hospital", "club", 0, "Unit 5"],
+    ["English is .... difficult than Math.", "more", "most", "the most", "much", 0, "Comparative"],
+    ["No river is .... than the Nile.", "long", "longer", "longest", "the longest", 1, "Comparative"],
+    ["She is the .... girl in the class.", "smart", "smarter", "smartest", "more smart", 2, "Superlative"],
+    ["'Hiking' means walking in ....", "nature", "malls", "schools", "homes", 0, "Unit 5"],
+    ["A 'guide' helps tourists to .... places.", "know", "lose", "break", "forget", 0, "Unit 5"],
+    ["The prefix 'un-' in 'unforgettable' means ....", "not", "very", "too", "again", 0, "Prefixes"],
+    ["We enjoyed the beautiful ....", "scene", "scenery", "scent", "science", 1, "Unit 5"],
+    ["Tokyo is in ....", "Europe", "Asia", "Africa", "America", 1, "Unit 5"],
+    ["A 'ceremony' is a formal ....", "event", "game", "meal", "sleep", 0, "Defs"],
+    ["Traditions are things we do ....", "rarely", "regularly", "never", "once", 1, "Defs"],
+    ["The Blue Lagoon is a .... pool.", "cold", "geothermal", "dry", "empty", 1, "Unit 5"],
+    ["It is .... to see the Northern Lights.", "boring", "amazing", "ugly", "sad", 1, "Adjectives"],
+    ["Travel helps us learn about other ....", "cultures", "planets", "stars", "cars", 0, "Unit 5"],
+
+    // --- Model 6: Unit 6 (Innovators) ---
+    ["Ahmed Zewail won the .... Prize.", "Oscar", "Nobel", "Gold", "Silver", 1, "Unit 6"],
+    ["He was a famous ....", "artist", "scientist", "singer", "player", 1, "Unit 6"],
+    ["He discovered the .... (time unit).", "second", "femtosecond", "hour", "minute", 1, "Unit 6"],
+    ["If you study hard, you .... succeed.", "will", "would", "did", "had", 0, "1st Cond."],
+    ["If it rains, I .... stay home.", "will", "would", "am", "was", 0, "1st Cond."],
+    ["When he comes, I .... tell him.", "will", "would", "did", "have", 0, "1st Cond."],
+    ["'Innovator' means someone who .... things.", "buys", "creates", "sells", "breaks", 1, "Defs"],
+    ["A 'robot' is a machine that .... work.", "does", "makes", "eats", "sleeps", 0, "Unit 6"],
+    ["We should .... plastic.", "recycle", "throw", "burn", "eat", 0, "Unit 6"],
+    ["Solar energy comes from the ....", "moon", "sun", "earth", "sea", 1, "Unit 6"],
+    ["To 'invent' means to make something ....", "old", "new", "bad", "slow", 1, "Defs"],
+    ["The suffix '-or' in 'inventor' means a ....", "person", "place", "verb", "adjective", 0, "Suffixes"],
+    ["'Victory' is the opposite of ....", "win", "defeat", "success", "gain", 1, "Antonyms"],
+    ["Ahmed Idris suggested using .... language.", "English", "Nubian", "French", "German", 1, "Unit 6"],
+    ["It was used as a secret ....", "code", "game", "song", "book", 0, "Unit 6"],
+    ["You .... brush your teeth.", "should", "shouldn't", "won't", "can't", 0, "Advice"],
+    ["He .... eat too much sweets.", "should", "shouldn't", "must", "can", 1, "Advice"],
+    ["Hany Azer is a civil ....", "doctor", "engineer", "teacher", "vet", 1, "Unit 6"],
+    ["He worked on the Berlin .... Station.", "Bus", "Train", "Police", "Fire", 1, "Unit 6"],
+    ["A 'role model' is someone we ....", "hate", "admire", "ignore", "dislike", 1, "Defs"],
+    ["Biomedical engineers help .... people.", "sick", "rich", "bad", "lazy", 0, "Unit 6"],
+    ["Sensors can .... health problems.", "make", "detect", "ignore", "cause", 1, "Unit 6"],
+    ["If I were you, I .... study.", "will", "would", "can", "shall", 1, "2nd Cond."],
+    ["If he had money, he .... buy a car.", "will", "would", "can", "may", 1, "2nd Cond."],
+    ["We add '-ment' to 'achieve' to make a ....", "verb", "noun", "adjective", "pronoun", 1, "Suffixes"],
+    ["'Impact' means a strong ....", "effect", "affect", "defect", "perfect", 0, "Synonyms"],
+    ["Zewail grew .... in Alexandria.", "down", "up", "in", "on", 1, "Phrasal Verbs"],
+    ["Never give .... on your dreams.", "in", "up", "out", "off", 1, "Phrasal Verbs"],
+    ["He is famous .... his work.", "for", "with", "by", "at", 0, "Prepositions"],
+    ["The October War was in ....", "1973", "1990", "2000", "2010", 0, "Unit 6"],
+
+    // --- Model 7: Story 1 (The Little Inventor) ---
+    ["Amal loved to .... things.", "break", "build", "buy", "sell", 1, "Story 1"],
+    ["She decided to build a talking ....", "doll", "robot", "car", "dog", 1, "Story 1"],
+    ["The competition was 'Creative ....'", "Fair", "Fire", "Fear", "Far", 0, "Story 1"],
+    ["Amal lived in a .... village.", "colorful", "dark", "sad", "boring", 0, "Story 1"],
+    ["Her friend .... encouraged her.", "Yara", "Sara", "Hana", "Mona", 0, "Story 1"],
+    ["Amal asked for .... before downloading.", "money", "permission", "food", "help", 1, "Story 1"],
+    ["The robot's wires kept ....", "working", "breaking", "shining", "singing", 1, "Story 1"],
+    ["Amal felt .... when it didn't work.", "happy", "frustrated", "glad", "proud", 1, "Story 1"],
+    ["Yara showed .... to Amal.", "anger", "empathy", "hate", "jealousy", 1, "Story 1"],
+    ["Amal used .... sources online.", "trustworthy", "fake", "bad", "wrong", 0, "Story 1"],
+    ["On the night before, the robot ....", "slept", "worked", "broke", "died", 1, "Story 1"],
+    ["At the fair, Amal displayed her ....", "painting", "robot", "book", "dress", 1, "Story 1"],
+    ["The robot said: 'Be ....'", "someone else", "yourself", "quiet", "sad", 1, "Story 1"],
+    ["The robot said: 'Never give ....'", "up", "in", "out", "away", 0, "Story 1"],
+    ["The other children .... Amal's work.", "admired", "hated", "broke", "stole", 0, "Story 1"],
+    ["The teacher praised Amal's ....", "honesty", "lies", "laziness", "fear", 0, "Story 1"],
+    ["Amal felt proud of her ....", "prize", "identity", "money", "hair", 1, "Story 1"],
+    ["She inspired others to .... dreams.", "follow", "forget", "lose", "break", 0, "Story 1"],
+    ["Amal learned to use tech ....", "responsibly", "badly", "sadly", "slowly", 0, "Story 1"],
+    ["Her parents told her she is ....", "normal", "special", "bad", "lazy", 1, "Story 1"],
+    ["Amal was a .... girl.", "curious", "furious", "serious", "nervous", 0, "Story 1"],
+    ["She checked the .... of websites.", "colors", "security", "games", "ads", 1, "Story 1"],
+    ["She didn't .... personal info.", "share", "keep", "save", "hide", 0, "Story 1"],
+    ["Perseverance means to .... trying.", "stop", "keep", "hate", "avoid", 1, "Story 1"],
+    ["The fair was for .... students.", "creative", "lazy", "bad", "rich", 0, "Story 1"],
+    ["Amal wanted to solve a ....", "puzzle", "problem", "exam", "fight", 1, "Story 1"],
+    ["She worked .... and night.", "day", "morning", "evening", "noon", 0, "Story 1"],
+    ["Yara told Amal: 'You can .... it!'", "do", "make", "take", "fake", 0, "Story 1"],
+    ["The robot had .... eyes.", "blinking", "closed", "blind", "no", 0, "Story 1"],
+    ["Amal is a .... inventor.", "little", "big", "old", "bad", 0, "Story 1"],
+
+    // --- Model 8: Story 2 (Hidden Island) ---
+    ["The friends found a ....", "map", "book", "phone", "key", 0, "Story 2"],
+    ["The map showed a '.... Island'.", "Hidden", "Lost", "Secret", "Magic", 0, "Story 2"],
+    ["Hany was the .... in the group.", "bravest", "shyest", "slowest", "saddest", 0, "Story 2"],
+    ["Sami was ....", "shy", "brave", "loud", "mean", 0, "Story 2"],
+    ["Malik liked to ....", "sketch", "sing", "run", "cook", 0, "Story 2"],
+    ["They went to the island by ....", "boat", "car", "plane", "train", 0, "Story 2"],
+    ["Faris reminded them to respect ....", "nature", "money", "food", "games", 0, "Story 2"],
+    ["They agreed: 'No one is the ....'", "boss", "leader", "teacher", "driver", 0, "Story 2"],
+    ["They found mysterious .... there.", "caves", "houses", "shops", "schools", 0, "Story 2"],
+    ["They saw a beautiful .... (water).", "waterfall", "fountain", "pool", "bath", 0, "Story 2"],
+    ["Sami felt .... to share his ideas.", "free", "afraid", "angry", "sad", 0, "Story 2"],
+    ["Malik drew .... of the island.", "maps", "pictures", "lines", "shapes", 0, "Story 2"],
+    ["Hany said leadership is about ....", "caring", "shouting", "eating", "sleeping", 0, "Story 2"],
+    ["They sailed home at ....", "sunset", "sunrise", "noon", "midnight", 0, "Story 2"],
+    ["They became 'The Island ....'", "Explorers", "Tourists", "Visitors", "Players", 0, "Story 2"],
+    ["The trip made friendship ....", "stronger", "weaker", "worse", "colder", 0, "Story 2"],
+    ["They showed .... to each other.", "respect", "hate", "anger", "fear", 0, "Story 2"],
+    ["The island had .... plants.", "strange", "normal", "dead", "plastic", 0, "Story 2"],
+    ["They found shiny ....", "stones", "coins", "shoes", "papers", 0, "Story 2"],
+    ["The adventure was ....", "unforgettable", "boring", "bad", "sad", 0, "Story 2"],
+    ["They worked as a ....", "team", "class", "family", "club", 0, "Story 2"],
+    ["Sami discovered a hidden ....", "cave", "tree", "bird", "fish", 0, "Story 2"],
+    ["Faris led the group ....", "carefully", "badly", "quickly", "loudly", 0, "Story 2"],
+    ["They shared their .... with others.", "story", "food", "money", "clothes", 0, "Story 2"],
+    ["They inspired others to work ....", "together", "alone", "apart", "away", 0, "Story 2"],
+    ["Appreciation means being ....", "thankful", "angry", "sad", "rude", 0, "Story 2"],
+    ["The island was full of ....", "charm", "noise", "cars", "people", 0, "Story 2"],
+    ["They used a .... for directions.", "compass", "watch", "phone", "pen", 0, "Story 2"],
+    ["They split into .... to explore.", "pairs", "groups", "teams", "ones", 0, "Story 2"],
+    ["'Scenery' means the beautiful ....", "view", "sound", "smell", "taste", 0, "Story 2"],
+
+    // --- Model 9: Grammar Mix ---
+    ["I have never seen .... a view.", "such", "so", "as", "like", 0, "Grammar"],
+    ["This is the .... exciting book.", "most", "more", "much", "many", 0, "Grammar"],
+    ["He is .... clever as his brother.", "as", "so", "than", "like", 0, "Grammar"],
+    ["I .... go to the club yesterday.", "didn't", "don't", "doesn't", "won't", 0, "Grammar"],
+    ["Were they .... TV?", "watching", "watched", "watch", "watches", 0, "Grammar"],
+    ["She .... dinner when phone rang.", "was cooking", "cooked", "cooks", "cooking", 0, "Grammar"],
+    ["While I .... sleeping, dad came.", "was", "were", "am", "is", 0, "Grammar"],
+    ["The Pyramids .... long ago.", "were built", "built", "are built", "build", 0, "Grammar"],
+    ["Cotton .... in summer.", "is harvested", "harvests", "harvested", "harvesting", 0, "Grammar"],
+    ["If you heat water, it ....", "boils", "boil", "boiled", "boiling", 0, "Grammar"],
+    ["If he comes early, he .... meet us.", "will", "would", "did", "had", 0, "Grammar"],
+    ["If I were you, I .... see a doctor.", "would", "will", "can", "shall", 0, "Grammar"],
+    ["He was ill, .... he went to school.", "but", "so", "because", "if", 0, "Grammar"],
+    ["Although he is rich, he is ....", "sad", "happy", "glad", "nice", 0, "Grammar"],
+    ["I stayed home .... I was sick.", "because", "so", "but", "although", 0, "Grammar"],
+    ["This car is .... than that one.", "faster", "fast", "fastest", "the fastest", 0, "Grammar"],
+    ["Who is the .... player in team?", "best", "good", "better", "well", 0, "Grammar"],
+    ["She sings .... (adverb).", "beautifully", "beautiful", "beauty", "beautify", 0, "Grammar"],
+    ["He runs .... (adverb).", "fast", "fastly", "faster", "fastest", 0, "Grammar"],
+    ["They .... (Present Perfect) finished.", "have", "has", "had", "having", 0, "Grammar"],
+    ["She .... (Present Perfect) arrived yet.", "hasn't", "haven't", "didn't", "don't", 0, "Grammar"],
+    ["Have you ever .... to Aswan?", "been", "be", "was", "were", 0, "Grammar"],
+    ["I have lived here .... 2010.", "since", "for", "ago", "in", 0, "Grammar"],
+    ["He has worked .... 10 years.", "for", "since", "ago", "in", 0, "Grammar"],
+    ["There isn't .... sugar left.", "any", "some", "a", "an", 0, "Grammar"],
+    ["Would you like .... tea?", "some", "any", "a", "an", 0, "Grammar"],
+    ["How .... books do you have?", "many", "much", "often", "long", 0, "Grammar"],
+    ["How .... water do you drink?", "much", "many", "often", "long", 0, "Grammar"],
+    ["You .... smoke. It's forbidden.", "mustn't", "shouldn't", "don't", "won't", 0, "Grammar"],
+    ["You .... study to pass.", "must", "can", "may", "might", 0, "Grammar"],
+
+    // --- Model 10: Vocab Mix ---
+    ["'Huge' is a synonym for ....", "enormous", "tiny", "small", "little", 0, "Vocab"],
+    ["'Ancient' is the opposite of ....", "modern", "old", "historic", "past", 0, "Vocab"],
+    ["To 'protect' means to keep ....", "safe", "danger", "harm", "hurt", 0, "Vocab"],
+    ["A 'veterinarian' treats sick ....", "animals", "people", "plants", "cars", 0, "Vocab"],
+    ["'Delicious' means very ....", "tasty", "bad", "ugly", "sad", 0, "Vocab"],
+    ["We use a 'knife' to .... food.", "cut", "eat", "drink", "cook", 0, "Vocab"],
+    ["A 'stadium' is a place for ....", "sports", "sleeping", "eating", "reading", 0, "Vocab"],
+    ["'Generous' means giving ....", "freely", "badly", "slowly", "hardly", 0, "Vocab"],
+    ["The opposite of 'boring' is ....", "exciting", "dull", "tiring", "bad", 0, "Vocab"],
+    ["'Polluted' means ....", "dirty", "clean", "fresh", "pure", 0, "Vocab"],
+    ["We 'recycle' rubbish to .... it.", "reuse", "throw", "burn", "bury", 0, "Vocab"],
+    ["'Climate' refers to the ....", "weather", "time", "food", "people", 0, "Vocab"],
+    ["'Global' means all over the ....", "world", "city", "town", "house", 0, "Vocab"],
+    ["A 'volunteer' works for .... money.", "no", "much", "some", "little", 0, "Vocab"],
+    ["To 'donate' means to .... money.", "give", "take", "steal", "lose", 0, "Vocab"],
+    ["'Encourage' is opposite of ....", "discourage", "support", "help", "aid", 0, "Vocab"],
+    ["We add '-ful' to 'care' to make ....", "careful", "careless", "caring", "cared", 0, "Vocab"],
+    ["The prefix 'dis-' in 'dislike' means ....", "not", "very", "too", "again", 0, "Vocab"],
+    ["'Routine' is something we do ....", "every day", "never", "once", "rarely", 0, "Vocab"],
+    ["A 'dormitory' is a place to ....", "sleep", "eat", "play", "study", 0, "Vocab"],
+    ["'Typical' means ....", "usual", "strange", "odd", "rare", 0, "Vocab"],
+    ["'Countryside' is opposite of ....", "city", "village", "farm", "field", 0, "Vocab"],
+    ["We 'feed' the chickens.", "give food to", "eat", "cook", "kill", 0, "Vocab"],
+    ["'Tap' is a source of ....", "water", "fire", "air", "earth", 0, "Vocab"],
+    ["'Texting' means sending ....", "messages", "calls", "emails", "letters", 0, "Vocab"],
+    ["'Attractive' means ....", "beautiful", "ugly", "bad", "scary", 0, "Vocab"],
+    ["'Terrible' means very ....", "bad", "good", "nice", "fine", 0, "Vocab"],
+    ["A 'prison' is for ....", "criminals", "doctors", "teachers", "farmers", 0, "Vocab"],
+    ["'Poor' is the opposite of ....", "rich", "sad", "happy", "weak", 0, "Vocab"],
+    ["'Cruel' means not ....", "kind", "bad", "hard", "strong", 0, "Vocab"]
+];
+
+const app = {
+    state: { name: '', currentModel: 0, qIdx: 0, score: 0, answers: [] },
+
+    login: function() {
+        const name = document.getElementById('studentName').value;
+        if (!name) return alert("Please enter your name!");
+        this.state.name = name;
+        this.switchScreen('screen-models');
+        this.renderModels();
+    },
+
+    renderModels: function() {
+        const grid = document.getElementById('modelsGrid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+            const btn = document.createElement('div');
+            btn.className = 'model-btn';
+            btn.innerHTML = `Model ${i}`;
+            btn.onclick = () => this.startQuiz(i);
+            grid.appendChild(btn);
+        }
+    },
+
+    startQuiz: function(modelNum) {
+        this.state.currentModel = modelNum;
+        this.state.qIdx = 0;
+        this.state.score = 0;
+        this.state.answers = [];
+        
+        // Batch 30 per model
+        const start = (modelNum - 1) * 30;
+        const end = start + 30;
+        this.state.questions = db.slice(start, end);
+        
+        this.switchScreen('screen-quiz');
+        this.renderQuestion();
+    },
+
+    renderQuestion: function() {
+        const q = this.state.questions[this.state.qIdx];
+        document.getElementById('q-count').innerText = `Q ${this.state.qIdx + 1}/30`;
+        document.getElementById('q-topic').innerText = q[6];
+        document.getElementById('q-text').innerText = q[0];
+        
+        const optsDiv = document.getElementById('q-options');
+        optsDiv.innerHTML = '';
+        
+        const indices = [0, 1, 2, 3];
+        indices.forEach((optIndex) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = q[optIndex + 1];
+            div.onclick = () => this.selectOption(div, optIndex);
+            optsDiv.appendChild(div);
+        });
+
+        const btn = document.getElementById('btn-next');
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        btn.innerText = (this.state.qIdx === 29) ? "Finish" : "Next";
+    },
+
+    selectOption: function(el, selectedIndex) {
+        document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        this.state.tempSelection = selectedIndex;
+        
+        const btn = document.getElementById('btn-next');
+        btn.disabled = false;
+        btn.style.opacity = "1";
+    },
+
+    nextQuestion: function() {
+        const q = this.state.questions[this.state.qIdx];
+        const isCorrect = (this.state.tempSelection === q[5]);
+        
+        if (isCorrect) this.state.score++;
+
+        this.state.answers.push({
+            q: q[0],
+            userAns: q[this.state.tempSelection + 1],
+            correctAns: q[q[5] + 1],
+            isCorrect: isCorrect
+        });
+
+        if (this.state.qIdx < 29) {
+            this.state.qIdx++;
+            this.renderQuestion();
+        } else {
+            this.showResult();
+        }
+    },
+
+    showResult: function() {
+        this.switchScreen('screen-result');
+        document.getElementById('final-score').innerText = `${this.state.score}/30`;
+        
+        let msg = "";
+        if (this.state.score === 30) msg = "ممتاز! أنت عبقري 🌟";
+        else if (this.state.score >= 25) msg = "جيد جداً! استمر 👍";
+        else if (this.state.score >= 15) msg = "جيد 🙂";
+        else msg = "تحتاج للمراجعة 💪";
+        
+        document.getElementById('score-msg').innerText = msg;
+    },
+
+    sendWhatsApp: function() {
+        const phone = document.getElementById('teacherPhone').value;
+        if (!phone) return alert("Enter teacher number");
+        
+        let cleanPhone = phone.replace(/^0+/, ''); 
+        if (!cleanPhone.startsWith('20')) cleanPhone = '20' + cleanPhone;
+
+        let text = `*Result: ${this.state.name}*%0A`;
+        text += `Model: ${this.state.currentModel}%0A`;
+        text += `Score: ${this.state.score}/30%0A`;
+        text += `-----------------%0A`;
+        
+        const mistakes = this.state.answers.filter(a => !a.isCorrect);
+        
+        if (mistakes.length === 0) {
+            text += `✅ Full Mark!`;
+        } else {
+            text += `⚠️ *Mistakes:*%0A`;
+            mistakes.forEach((m, i) => {
+                text += `%0A${i+1}. ${m.q}%0A❌ You: ${m.userAns}%0A✅ Correct: ${m.correctAns}%0A`;
+            });
+        }
+
+        window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+    },
+
+    switchScreen: function(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+};
+</script>
+</body>
+</html>
